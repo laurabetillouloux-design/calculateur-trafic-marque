@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur Trafic Marque vs Hors Marque</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .section-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f6f8fb 0%, #eef2f7 100%);
+            border-radius: 10px;
+        }
+        
+        .results.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .result-label {
+            color: #4a5568;
+            font-weight: 500;
+        }
+        
+        .result-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .result-value.brand {
+            color: #48bb78;
+        }
+        
+        .result-value.non-brand {
+            color: #ed8936;
+        }
+        
+        .alert {
+            background: #fff5f5;
+            border-left: 4px solid #fc8181;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #742a2a;
+        }
+        
+        .info {
+            background: #ebf8ff;
+            border-left: 4px solid #4299e1;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #2c5282;
+        }
+        
+        .example {
+            background: #fffff0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #744210;
+            border: 1px dashed #d69e2e;
+        }
+        
+        .example strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Calculateur Trafic Marque vs Hors Marque</h1>
+        <p class="subtitle">Analysez votre trafic SEO en quelques clics</p>
+        
+        <div class="section">
+            <div class="section-title">📝 Étape 1 : Collez vos requêtes GSC</div>
+            <label for="queries">
+                Copiez-collez vos données depuis Google Search Console<br>
+                <small style="color: #718096;">Format : Query [TAB] Clicks (une requête par ligne)</small>
+            </label>
+            <textarea id="queries" placeholder="Exemple :
+nike air max	150
+chaussures running	80
+nike store	200
+basket homme	95"></textarea>
+            
+            <div class="example">
+                <strong>💡 Comment récupérer vos données :</strong>
+                1. Allez dans Google Search Console > Performance<br>
+                2. Cliquez sur l'onglet "Requêtes"<br>
+                3. Cliquez sur l'icône d'export (en haut à droite)<br>
+                4. Choisissez "Télécharger" > Google Sheets ou Excel<br>
+                5. Copiez les colonnes "Requête" et "Clics" et collez-les ci-dessus
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">🏷️ Étape 2 : Définissez votre marque</div>
+            <label for="brand">Nom de votre marque (sans espaces ni tirets)</label>
+            <input type="text" id="brand" placeholder="Exemple : nike, adidas, mamarque" />
+            <div class="info">
+                ✅ L'outil détectera automatiquement toutes les variantes (avec/sans espaces, tirets, accents)
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">📊 Étape 3 : Trafic total (optionnel)</div>
+            <label for="totalTraffic">Trafic SEO total depuis Google Analytics 4</label>
+            <input type="number" id="totalTraffic" placeholder="Exemple : 15000" />
+            <div class="info">
+                Pour extrapoler au trafic réel, entrez vos sessions SEO totales de GA4 (même période que GSC)
+            </div>
+        </div>
+        
+        <button onclick="calculateTraffic()">🚀 Analyser mon trafic</button>
+        
+        <div id="results" class="results">
+            <h2 style="margin-bottom: 20px; color: #2d3748;">📈 Résultats</h2>
+            
+            <div style="margin-bottom: 25px;">
+                <h3 style="color: #4a5568; font-size: 14px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;">Données GSC</h3>
+                <div class="result-item">
+                    <span class="result-label">🎯 Clics Marque</span>
+                    <span class="result-value brand" id="brandClicks">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">🌐 Clics Hors Marque</span>
+                    <span class="result-value non-brand" id="nonBrandClicks">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">📊 % Marque</span>
+                    <span class="result-value" id="brandPercent">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">📊 % Hors Marque</span>
+                    <span class="result-value" id="nonBrandPercent">-</span>
+                </div>
+            </div>
+            
+            <div id="extrapolation" style="display: none;">
+                <h3 style="color: #4a5568; font-size: 14px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;">Extrapolation GA4</h3>
+                <div class="result-item">
+                    <span class="result-label">🎯 Trafic Marque estimé</span>
+                    <span class="result-value brand" id="brandTraffic">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">🌐 Trafic Hors Marque estimé</span>
+                    <span class="result-value non-brand" id="nonBrandTraffic">-</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function calculateTraffic() {
+            // Récupérer les données
+            const queriesText = document.getElementById('queries').value.trim();
+            const brand = document.getElementById('brand').value.trim().toLowerCase();
+            const totalTraffic = parseFloat(document.getElementById('totalTraffic').value) || 0;
+            
+            // Validation
+            if (!queriesText) {
+                alert('⚠️ Veuillez coller vos requêtes GSC');
+                return;
+            }
+            
+            if (!brand) {
+                alert('⚠️ Veuillez entrer le nom de votre marque');
+                return;
+            }
+            
+            // Parser les données
+            const lines = queriesText.split('\n').filter(line => line.trim());
+            let brandClicks = 0;
+            let nonBrandClicks = 0;
+            
+            lines.forEach(line => {
+                const parts = line.split('\t');
+                if (parts.length < 2) return;
+                
+                const query = parts[0].toLowerCase().replace(/[\s-]/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                const clicks = parseFloat(parts[1]) || 0;
+                
+                const brandNormalized = brand.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                
+                if (query.includes(brandNormalized)) {
+                    brandClicks += clicks;
+                } else {
+                    nonBrandClicks += clicks;
+                }
+            });
+            
+            // Calculer les pourcentages
+            const total = brandClicks + nonBrandClicks;
+            const brandPercent = total > 0 ? (brandClicks / total * 100).toFixed(2) : 0;
+            const nonBrandPercent = total > 0 ? (nonBrandClicks / total * 100).toFixed(2) : 0;
+            
+            // Afficher les résultats
+            document.getElementById('brandClicks').textContent = Math.round(brandClicks).toLocaleString();
+            document.getElementById('nonBrandClicks').textContent = Math.round(nonBrandClicks).toLocaleString();
+            document.getElementById('brandPercent').textContent = brandPercent + '%';
+            document.getElementById('nonBrandPercent').textContent = nonBrandPercent + '%';
+            
+            // Extrapolation si trafic total renseigné
+            if (totalTraffic > 0) {
+                const brandTrafficEst = Math.round(totalTraffic * brandPercent / 100);
+                const nonBrandTrafficEst = Math.round(totalTraffic * nonBrandPercent / 100);
+                
+                document.getElementById('brandTraffic').textContent = brandTrafficEst.toLocaleString();
+                document.getElementById('nonBrandTraffic').textContent = nonBrandTrafficEst.toLocaleString();
+                document.getElementById('extrapolation').style.display = 'block';
+            } else {
+                document.getElementById('extrapolation').style.display = 'none';
+            }
+            
+            // Afficher les résultats
+            document.getElementById('results').classList.add('show');
+            
+            // Scroll vers les résultats
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        // Permettre d'appuyer sur Entrée dans le champ marque
+        document.getElementById('brand').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateTraffic();
+            }
+        });
+    </script>
+</body>
+</html>
